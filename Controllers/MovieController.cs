@@ -21,7 +21,7 @@ namespace TP1_ASP_Core.Controllers
             new Customer { Id = 3, Name = "Customer 3" },
         };
 
-        private async Task LoadGenresAsync(int? selectedId = null)
+        private async Task LoadGenresAsync(Guid? selectedId = null)
         {
             var genres = await _db.Genres.AsNoTracking().ToListAsync();
             ViewData["GenreId"] = new SelectList(genres, "Id", "Name", selectedId);

@@ -14,14 +14,11 @@ public class RentalDbContext : DbContext
 
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Rental> Rentals => Set<Rental>();
+    public DbSet<MembershipType> MembershipTypes => Set<MembershipType>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("rental");
 
-        modelBuilder.Entity<Customer>().HasData(
-            new Customer { Id = 1, Name = "Customer 1" },
-            new Customer { Id = 2, Name = "Customer 2" },
-            new Customer { Id = 3, Name = "Customer 3" });
     }
 }

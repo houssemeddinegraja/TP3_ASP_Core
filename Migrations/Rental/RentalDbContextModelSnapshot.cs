@@ -31,30 +31,43 @@ namespace TP1_ASP_Core.Migrations.Rental
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MembershipTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers", "rental");
+                    b.HasIndex("MembershipTypeId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Customer 1"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Customer 2"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Customer 3"
-                        });
+                    b.ToTable("Customers", "rental");
+                });
+
+            modelBuilder.Entity("TP1_ASP_Core.Models.MembershipType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DiscountPercent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MembershipTypes", "rental");
                 });
 
             modelBuilder.Entity("TP1_ASP_Core.Models.Rental", b =>
@@ -76,7 +89,36 @@ namespace TP1_ASP_Core.Migrations.Rental
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomerId");
+
                     b.ToTable("Rentals", "rental");
+                });
+
+            modelBuilder.Entity("TP1_ASP_Core.Models.Customer", b =>
+                {
+                    b.HasOne("TP1_ASP_Core.Models.MembershipType", "MembershipType")
+                        .WithMany()
+                        .HasForeignKey("MembershipTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MembershipType");
+                });
+
+            modelBuilder.Entity("TP1_ASP_Core.Models.Rental", b =>
+                {
+                    b.HasOne("TP1_ASP_Core.Models.Customer", "Customer")
+                        .WithMany("Rentals")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("TP1_ASP_Core.Models.Customer", b =>
+                {
+                    b.Navigation("Rentals");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,9 +13,6 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Genre>().HasData(
-            new Genre { Id = 1, Name = "Action" },
-            new Genre { Id = 2, Name = "Drame" },
-            new Genre { Id = 3, Name = "Comédie" });
+        
     }
 }
