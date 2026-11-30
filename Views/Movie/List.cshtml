@@ -1,0 +1,33 @@
+@model IEnumerable<TP1_ASP_Core.Models.Movie>
+
+<style>
+    .movies-page { max-width: 800px; margin: 2rem auto; }
+    .movies-table { width: 100%; border-collapse: collapse; }
+    .movies-table th, .movies-table td { padding: 1rem; text-align: left; vertical-align: middle; }
+    .movies-table th { border-bottom: 2px solid #ddd; }
+    .movies-table tbody tr:nth-child(odd) { background-color: #f2f2f2; }
+    .movies-table img { width: 60px; height: 80px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px; background: #fff; }
+</style>
+
+<div class="movies-page">
+    <h2>Liste des Films</h2>
+    <table class="movies-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Image</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in Model)
+            {
+                <tr>
+                    <td>@movie.Id</td>
+                    <td><a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a></td>
+                    <td><img src="@movie.ImageUrl" alt="@movie.Name" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

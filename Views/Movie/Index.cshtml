@@ -1,0 +1,77 @@
+@model IEnumerable<TP1_ASP_Core.Models.Movie>
+
+@{
+    ViewData["Title"] = "Films";
+    var currentSort = ViewData["CurrentSort"] as string;
+    var page = (int)ViewData["Page"]!;
+    var pageSize = (int)ViewData["PageSize"]!;
+    var totalPages = (int)ViewData["TotalPages"]!;
+}
+
+<h1>Films</h1>
+
+<p>
+    <a asp-action="Create">Ajouter un film</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["NameSortParam"]"
+                   asp-route-pageSize="@pageSize">Nom</a>
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["GenreSortParam"]"
+                   asp-route-pageSize="@pageSize">Genre</a>
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>@movie.Name</td>
+                <td>@movie.Genre?.Name</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@movie.Id">Détails</a> |
+                    <a asp-action="Edit" asp-route-id="@movie.Id">Modifier</a> |
+                    <a asp-action="Delete" asp-route-id="@movie.Id">Supprimer</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex align-items-center gap-3">
+    @if (page > 1)
+    {
+        <a class="btn btn-outline-primary btn-sm"
+           asp-action="Index"
+           asp-route-sortOrder="@currentSort"
+           asp-route-page="@(page - 1)"
+           asp-route-pageSize="@pageSize">← Précédent</a>
+    }
+    else
+    {
+        <span class="btn btn-outline-secondary btn-sm disabled">← Précédent</span>
+    }
+
+    <span>Page @(page) sur @totalPages</span>
+
+    @if (page < totalPages)
+    {
+        <a class="btn btn-outline-primary btn-sm"
+           asp-action="Index"
+           asp-route-sortOrder="@currentSort"
+           asp-route-page="@(page + 1)"
+           asp-route-pageSize="@pageSize">Suivant →</a>
+    }
+    else
+    {
+        <span class="btn btn-outline-secondary btn-sm disabled">Suivant →</span>
+    }
+</div>

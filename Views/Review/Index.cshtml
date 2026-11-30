@@ -1,0 +1,36 @@
+@model List<TP1_ASP_Core.Models.Review>
+
+@{
+    ViewData["Title"] = "Avis";
+    var movieNames = (Dictionary<int, string>)ViewData["MovieNames"]!;
+}
+
+<h1>Avis clients</h1>
+
+<p>
+    <a asp-action="Create">Ajouter un avis</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Film</th>
+            <th>Auteur</th>
+            <th>Note</th>
+            <th>Commentaire</th>
+            <th>Étiquettes</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var review in Model)
+        {
+            <tr>
+                <td>@movieNames.GetValueOrDefault(review.MovieId, $"Film #{review.MovieId}")</td>
+                <td>@review.Author</td>
+                <td>@review.Rating / 5</td>
+                <td>@review.Comment</td>
+                <td>@string.Join(", ", review.Tags)</td>
+            </tr>
+        }
+    </tbody>
+</table>

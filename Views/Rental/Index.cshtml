@@ -1,0 +1,31 @@
+@model List<TP1_ASP_Core.ViewModels.RentalRowViewModel>
+
+@{
+    ViewData["Title"] = "Locations";
+}
+
+<h1>Locations</h1>
+
+<p>
+    <a asp-action="Create">Louer un film</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Film</th>
+            <th>Client</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.MovieName</td>
+                <td>@row.CustomerName</td>
+                <td>@row.RentedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>

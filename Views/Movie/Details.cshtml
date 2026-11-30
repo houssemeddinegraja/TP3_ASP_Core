@@ -1,0 +1,27 @@
+@model TP1_ASP_Core.Models.Movie
+
+<style>
+    .details-page { max-width: 800px; margin: 2rem auto; }
+    .details-card { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 1.5rem; }
+    .details-card img { width: 200px; height: 300px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px; }
+    .details-info { flex: 1; border: 1px solid #ddd; border-radius: 4px; padding: 1rem 1.5rem; }
+    .details-info dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; margin: 0; }
+    .details-info dt { font-weight: bold; }
+    .details-info dd { margin: 0; }
+</style>
+
+<div class="details-page">
+    <h2>Détails du Film</h2>
+    <div class="details-card">
+        <img src="@Model.ImageUrl" alt="@Model.Name" />
+        <div class="details-info">
+            <dl>
+                <dt>ID :</dt>
+                <dd>@Model.Id</dd>
+                <dt>Nom :</dt>
+                <dd>@Model.Name</dd>
+            </dl>
+        </div>
+    </div>
+    <a asp-action="List">← Retour à la liste</a>
+</div>
