@@ -1,0 +1,33 @@
+@model List<TP1_ASP_Core.ViewModels.CustomerRowViewModel>
+@{
+    ViewData["Title"] = "Clients";
+    var method = (string)ViewData["Method"]!;
+}
+
+<h1>Clients</h1>
+
+<p>
+    <a asp-action="Create">Ajouter un client</a> |
+    <a asp-action="Index" asp-route-method="include">Méthode Include</a> |
+    <a asp-action="Index" asp-route-method="select">Méthode Select</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr><th>Nom</th><th>Email</th><th>Abonnement</th><th>Remise</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Name</td>
+                <td>@c.Email</td>
+                <td>@c.MembershipName</td>
+                <td>@c.DiscountPercent %</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>SQL généré (@method)</h4>
+<pre>@ViewData["Sql"]</pre>
