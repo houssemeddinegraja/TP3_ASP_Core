@@ -20,8 +20,26 @@
                 <dd>@Model.Id</dd>
                 <dt>Nom :</dt>
                 <dd>@Model.Name</dd>
+                <dt>Disponible :</dt>
+                <dd>@(Model.IsAvailable ? "Oui" : "Non")</dd>
             </dl>
         </div>
     </div>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (Model.IsAvailable)
+    {
+        <form asp-action="Rent" asp-route-id="@Model.Id" method="post" class="mb-3">
+            <select name="customerId" class="form-select d-inline w-auto" asp-items="ViewBag.CustomerId"></select>
+            <button type="submit" class="btn btn-primary">Louer</button>
+        </form>
+    }
     <a asp-action="List">← Retour à la liste</a>
 </div>

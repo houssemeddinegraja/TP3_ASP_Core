@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TP1_ASP_Core.Data;
 using TP1_ASP_Core.Models;
 using TP1_ASP_Core.ViewModels;
+using TP1_ASP_Core.Services;
 
 namespace TP1_ASP_Core.Controllers
 {
@@ -12,7 +13,17 @@ namespace TP1_ASP_Core.Controllers
     {
         private readonly ApplicationDbContext _db;
 
-        public MovieController(ApplicationDbContext db) => _db = db;
+        // public MovieController(ApplicationDbContext db) => _db = db;
+
+        private readonly RentalService _rentals;
+        private readonly RentalDbContext _rentalDb;
+
+        public MovieController(ApplicationDbContext db, RentalService rentals, RentalDbContext rentalDb)
+        {
+            _db = db;
+            _rentals = rentals;
+            _rentalDb = rentalDb;
+        }
 
         private static readonly List<Customer> customers = new()
         {
@@ -71,6 +82,8 @@ namespace TP1_ASP_Core.Controllers
             {
                 return NotFound();
             }
+            var customers = await _rentalDb.Customers.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
+            ViewData["CustomerId"] = new SelectList(customers, "Id", "Name");
             return View(movie);
         }
 
@@ -90,7 +103,7 @@ namespace TP1_ASP_Core.Controllers
                 await LoadGenresAsync(movie.GenreId);
                 return View(movie);
             }
-
+            movie.IsAvailable = true;
             _db.Movies.Add(movie);
             await _db.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -194,6 +207,15 @@ namespace TP1_ASP_Core.Controllers
                 return Content("Client introuvable");
             }
             return Content($"Client : {customer.Name}");
+        }
+
+        [HttpPost("Rent/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Rent(int id, int customerId)
+        {
+            var result = await _rentals.RentAsync(id, customerId);
+            TempData[result.Success ? "Success" : "Error"] = result.Success ? "Film loué avec succès." : result.Error;
+            return RedirectToAction(nameof(Details), new { id });
         }
     }
 }

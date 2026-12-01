@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TP1_ASP_Core.Data;
 using MongoDB.Driver;
+using TP1_ASP_Core.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(
 builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection2")));
+
+builder.Services.AddScoped<RentalService>();
 
 builder.Services.AddSingleton<IMongoClient>(_ =>
     new MongoClient(builder.Configuration["MongoDb:ConnectionString"]));
