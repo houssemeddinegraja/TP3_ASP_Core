@@ -5,6 +5,7 @@ using TP1_ASP_Core.Data;
 using TP1_ASP_Core.Models;
 using TP1_ASP_Core.ViewModels;
 using TP1_ASP_Core.Services;
+using MongoDB.Driver;
 
 namespace TP1_ASP_Core.Controllers
 {
@@ -17,13 +18,8 @@ namespace TP1_ASP_Core.Controllers
 
         private readonly RentalService _rentals;
         private readonly RentalDbContext _rentalDb;
+        private readonly IMongoCollection<Review> _reviews;
 
-        public MovieController(ApplicationDbContext db, RentalService rentals, RentalDbContext rentalDb)
-        {
-            _db = db;
-            _rentals = rentals;
-            _rentalDb = rentalDb;
-        }
 
         private static readonly List<Customer> customers = new()
         {
@@ -31,6 +27,14 @@ namespace TP1_ASP_Core.Controllers
             new Customer { Id = 2, Name = "Customer 2" },
             new Customer { Id = 3, Name = "Customer 3" },
         };
+
+        public MovieController(ApplicationDbContext db, RentalService rentals, RentalDbContext rentalDb, IMongoDatabase mongo)
+        {
+            _db = db;
+            _rentals = rentals;
+            _rentalDb = rentalDb;
+            _reviews = mongo.GetCollection<Review>("reviews");
+        }
 
         private async Task LoadGenresAsync(Guid? selectedId = null)
         {
@@ -84,7 +88,44 @@ namespace TP1_ASP_Core.Controllers
             }
             var customers = await _rentalDb.Customers.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
             ViewData["CustomerId"] = new SelectList(customers, "Id", "Name");
-            return View(movie);
+            
+            var reviews = await _reviews.Find(r => r.MovieId == id)
+            .SortByDescending(r => r.CreatedAt)
+            .ToListAsync();
+
+            var vm = new MovieDetailsViewModel
+            {
+                Movie = movie,
+                Reviews = reviews,
+                AverageRating = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0
+            };
+            return View(vm);
+        }
+
+        [HttpPost("AddReview/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddReview(int id, string author, int rating, string? comment, string? tags)
+        {
+            if (string.IsNullOrWhiteSpace(author) || rating < 1 || rating > 5)
+            {
+                TempData["Error"] = "L'auteur est obligatoire et la note doit être entre 1 et 5.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var review = new Review
+            {
+                MovieId = id,
+                Author = author,
+                Rating = rating,
+                Comment = comment,
+                Tags = (tags ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .ToList()
+            };
+
+            await _reviews.InsertOneAsync(review);
+            TempData["Success"] = "Avis ajouté.";
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         [HttpGet("Create")]
